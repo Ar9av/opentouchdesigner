@@ -361,6 +361,28 @@ fn osc_arrives_as_channels() {
 }
 
 #[test]
+fn the_audio_spectrum_makes_one_value_per_frame_at_control_rate() {
+    let mut p = Patch::new();
+    let tone = p.add("lfoCHOP", "tone");
+    let spectrum = p.add("audiospectrumCHOP", "spectrum1");
+    p.graph.connect(tone, spectrum, 0).unwrap();
+    p.set(tone, "rate", Value::Float(48000.0));
+    p.set(spectrum, "size", Value::Str("1024".into()));
+
+    p.run(spectrum, 10);
+    let data = p.data(spectrum);
+    assert_eq!(data.sample_rate, 60.0, "the bands are control-rate data");
+    for ch in &data.channels {
+        assert_eq!(
+            ch.samples.len(),
+            1,
+            "`{}` should hold one value for this frame, not a slice of audio",
+            ch.name
+        );
+    }
+}
+
+#[test]
 fn the_audio_spectrum_finds_the_frequency_it_is_given() {
     let mut p = Patch::new();
     let tone = p.add("lfoCHOP", "tone");
