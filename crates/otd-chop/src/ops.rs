@@ -1541,7 +1541,10 @@ fn cook_analyze(c: &mut ChopCtx) -> ChopData {
             Channel::new(ch.name.clone(), vec![v])
         })
         .collect();
-    ChopData::new(channels, input.sample_rate, false)
+    // One value per frame, so control rate. Keeping the input's rate made an
+    // audio-rate input yield "one sample at 48 kHz", and a Trail after it then
+    // asked for 48000 of them per second of history.
+    ChopData::new(channels, CONTROL_RATE, false)
 }
 
 // ----------------------------------------------------------------- cross
