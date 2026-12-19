@@ -715,7 +715,10 @@ fn cook_spectrum(c: &mut ChopCtx) -> ChopData {
         entry.window.drain(..excess);
     }
 
-    let n = slice_len(input.sample_rate.max(CONTROL_RATE), c.time).min(64);
+    // The bands go out at control rate, so one value per frame however fast the
+    // input is. Sizing this from the input's rate gave 64 samples per frame
+    // labelled 60 Hz, which a Trail downstream stretched into a blur.
+    let n = slice_len(CONTROL_RATE, c.time);
     if entry.window.len() < size {
         let channels = (0..bands)
             .map(|i| Channel::constant(format!("band{}", i + 1), 0.0, n))
