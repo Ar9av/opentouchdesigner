@@ -490,7 +490,7 @@ impl OtdApp {
     /// Behind the text-focus guard: Cmd+A in a parameter field is select-all
     /// *text*, and stealing it would make the fields hard to edit.
     fn selection_keys(&mut self, ctx: &egui::Context) {
-        if ctx.egui_wants_keyboard_input() {
+        if ctx.text_edit_focused() {
             return;
         }
         if ctx.input(|i| i.modifiers.command && i.key_pressed(egui::Key::A)) {
@@ -528,7 +528,7 @@ impl OtdApp {
     /// panel focused and in perform mode too. While a text field has focus,
     /// egui's own character-level undo is the right behaviour and wins.
     fn history_keys(&mut self, ctx: &egui::Context) {
-        if ctx.egui_wants_keyboard_input() {
+        if ctx.text_edit_focused() {
             return;
         }
         let (undo, redo) = ctx.input(|i| {
