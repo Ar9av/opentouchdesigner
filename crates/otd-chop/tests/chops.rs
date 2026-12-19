@@ -361,6 +361,21 @@ fn osc_arrives_as_channels() {
 }
 
 #[test]
+fn analyze_of_audio_is_one_control_rate_value_per_frame() {
+    let mut p = Patch::new();
+    let tone = p.add("lfoCHOP", "tone");
+    let level = p.add("analyzeCHOP", "level");
+    p.graph.connect(tone, level, 0).unwrap();
+    p.set(tone, "rate", Value::Float(48000.0));
+    p.set(level, "function", Value::Str("rms".into()));
+
+    p.run(level, 5);
+    let data = p.data(level);
+    assert_eq!(data.sample_rate, 60.0);
+    assert_eq!(data.channels[0].samples.len(), 1);
+}
+
+#[test]
 fn the_audio_spectrum_finds_the_frequency_it_is_given() {
     let mut p = Patch::new();
     let tone = p.add("lfoCHOP", "tone");
