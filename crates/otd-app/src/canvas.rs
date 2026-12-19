@@ -160,9 +160,14 @@ fn handle_view_input(
     origin: Pos2,
     rect: Rect,
 ) {
-    // Zoom about the pointer, so the thing under the cursor stays put.
+    // Zoom about the pointer, so the thing under the cursor stays put. Not while a
+    // window (the Add operator list, say) is over the canvas: the scroll belongs to it.
     if let Some(pointer) = ui.ctx().pointer_hover_pos() {
-        if rect.contains(pointer) {
+        let covered = ui
+            .ctx()
+            .layer_id_at(pointer)
+            .is_some_and(|layer| layer != ui.layer_id());
+        if rect.contains(pointer) && !covered {
             let scroll = ui.ctx().input(|i| i.smooth_scroll_delta.y);
             if scroll.abs() > 0.0 {
                 let before = app.view.to_world(origin, pointer);
