@@ -126,7 +126,7 @@ impl Provider {
                 "claude-opus-4-1-20250805",
                 "claude-haiku-4-5-20251001",
             ],
-            Provider::OpenAi => &["gpt-5", "gpt-5-mini", "gpt-4.1", "gpt-4o"],
+            Provider::OpenAi => &["gpt-5", "gpt-5-mini", "gpt-4.1", "gpt-6-luna"],
             Provider::OpenRouter => &[
                 "anthropic/claude-sonnet-4.5",
                 "openai/gpt-5",
